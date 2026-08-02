@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Yuyu - Sherife do Amor ❤️</title>
+
+<style>
+
+*{
+box-sizing:border-box;
+}
+
+body{
+margin:0;
+overflow:hidden;
+font-family:Arial;
+color:white;
+text-align:center;
+background:#111;
+}
+
+
+#menu,#win{
+
+position:absolute;
+width:100%;
+height:100vh;
+
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+
+background:linear-gradient(#8b0000,#ff3030);
+
+z-index:10;
+
+}
+
+
+canvas{
+
+position:absolute;
+top:0;
+left:0;
+
+background:#174d1b;
+
+z-index:1;
+
+}
+
+
+#info{
+
+position:absolute;
+top:15px;
+left:15px;
+
+font-size:22px;
+
+z-index:3;
+
+}
+
+
+button{
+
+padding:18px 35px;
+
+border:0;
+border-radius:30px;
+
+font-size:20px;
+font-weight:bold;
+
+background:white;
+color:#c00000;
+
+}
+
+
+
+#shoot{
+
+position:absolute;
+
+bottom:25px;
+right:25px;
+
+width:90px;
+height:90px;
+
+border-radius:50%;
+
+background:red;
+
+color:white;
+
+font-size:30px;
+
+z-index:5;
+
+display:none;
+
+}
+
+
+
+.fotos{
+
+display:flex;
+
+gap:15px;
+
+margin-bottom:20px;
+
+}
+
+
+
+.fotos img{
+
+width:90px;
+
+height:90px;
+
+object-fit:cover;
+
+border-radius:20px;
+
+border:4px solid white;
+
+box-shadow:
+0 0 15px pink,
+0 0 30px red;
+
+animation:flutuar 3s infinite;
+
+}
+
+
+
+@keyframes flutuar{
+
+50%{
+transform:translateY(-12px);
+}
+
+}
+
+
+
+.hidden{
+
+display:none!important;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+
+<div id="menu">
+
+
+<div class="fotos">
+
+<img src="https://i.ibb.co/ccrqTw5N/2471749065-142823291-1781719999259.png">
+
+<img src="https://i.ibb.co/gMBwx4XG/2471749065-97598239454123-1782055387633.png">
+
+<img src="https://i.ibb.co/j930B8PW/2471749065-74188431054457-1781980700421.png">
+
+</div>
+
+
+<h1>
+❤️ Yuyu, a Sherife do Amor ❤️
+</h1>
+
+
+<p>
+Yuyu, sua missão começou.<br>
+Salve os tripulantes e encontre o assassino!
+</p>
+
+
+<button onclick="startGame()">
+Começar ❤️
+</button>
+
+
+</div>
+
+
+
+<div id="info">
+
+🔫 Balas: <span id="ammo">10</span>
+
+</div>
+
+
+<canvas id="game"></canvas>
+
+
+<button id="shoot">
+🔫
+</button>
+
+
+
+<div id="win" class="hidden">
+
+
+<h1>
+🎁 Seu prêmio é... 🎁
+</h1>
+
+
+<h2>
+❤️ Uma pergunta especial ❤️
+</h2>
+
+
+<p>
+Yuyu, aceita namorar comigo? 💖
+</p>
+
+
+<button onclick="love()">
+SIM ❤️
+</button>
+
+
+</div>
+<script>
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+
+let playing = false;
+
+let ammo = 10;
+
+let bullets = [];
+
+
+// Sherife Yuyu
+
+let player = {
+
+x: canvas.width/2,
+
+y: canvas.height/2,
+
+r:18
+
+};
+
+
+
+// Assassino
+
+let killer = {
+
+x:100,
+
+y:100,
+
+r:18,
+
+alive:true
+
+};
+
+
+
+// Tripulantes
+
+let people=[];
+
+
+for(let i=0;i<10;i++){
+
+people.push({
+
+x:Math.random()*canvas.width,
+
+y:Math.random()*canvas.height,
+
+r:14,
+
+alive:true
+
+});
+
+}
+
+
+
+
+function startGame(){
+
+document.getElementById("menu").style.display="none";
+
+document.getElementById("shoot").style.display="block";
+
+playing=true;
+
+}
+
+
+
+
+
+// Controle da sherife
+
+canvas.addEventListener("touchmove",function(e){
+
+let t=e.touches[0];
+
+player.x=t.clientX;
+
+player.y=t.clientY;
+
+});
+
+
+
+
+
+
+// Atirar
+
+document.getElementById("shoot").onclick=function(){
+
+
+if(ammo<=0)return;
+
+
+ammo--;
+
+document.getElementById("ammo").innerHTML=ammo;
+
+
+
+let dx=killer.x-player.x;
+
+let dy=killer.y-player.y;
+
+
+let dist=Math.hypot(dx,dy);
+
+
+
+bullets.push({
+
+x:player.x,
+
+y:player.y,
+
+vx:(dx/dist)*12,
+
+vy:(dy/dist)*12
+
+});
+
+
+};
+
+
+
+
+
+
+
+function movePeople(){
+
+
+people.forEach(p=>{
+
+
+if(p.alive){
+
+p.x+=(Math.random()-0.5)*2;
+
+p.y+=(Math.random()-0.5)*2;
+
+
+}
+
+
+});
+
+
+}
+
+
+
+
+
+
+
+function moveKiller(){
+
+
+if(!killer.alive)return;
+
+
+let target=people.find(p=>p.alive);
+
+
+if(target){
+
+
+let dx=target.x-killer.x;
+
+let dy=target.y-killer.y;
+
+
+killer.x+=dx*0.01;
+
+killer.y+=dy*0.01;
+
+
+
+if(Math.hypot(dx,dy)<25){
+
+target.alive=false;
+
+}
+
+
+}
+
+
+}
+
+
+
+
+
+
+
+
+function updateBullets(){
+
+
+bullets.forEach((b,index)=>{
+
+
+b.x+=b.vx;
+
+b.y+=b.vy;
+
+
+
+if(Math.hypot(
+
+b.x-killer.x,
+
+b.y-killer.y
+
+)<25){
+
+
+killer.alive=false;
+
+
+bullets.splice(index,1);
+
+
+
+document.getElementById("win")
+.classList.remove("hidden");
+
+
+}
+
+
+});
+
+
+}
+
+
+
+
+
+
+
+
+function draw(){
+
+
+ctx.clearRect(
+0,
+0,
+canvas.width,
+canvas.height
+);
+
+
+
+// floresta
+
+ctx.fillStyle="#174d1b";
+
+ctx.fillRect(
+0,
+0,
+canvas.width,
+canvas.height
+);
+
+
+
+if(playing){
+
+
+movePeople();
+
+moveKiller();
+
+updateBullets();
+
+
+
+// tripulantes
+
+people.forEach(p=>{
+
+
+if(p.alive){
+
+
+ctx.fillStyle="gray";
+
+
+ctx.beginPath();
+
+ctx.arc(
+p.x,
+p.y,
+p.r,
+0,
+Math.PI*2
+);
+
+ctx.fill();
+
+
+}
+
+});
+
+
+
+// assassino
+
+if(killer.alive){
+
+
+ctx.fillStyle="red";
+
+
+ctx.beginPath();
+
+ctx.arc(
+killer.x,
+killer.y,
+killer.r,
+0,
+Math.PI*2
+);
+
+ctx.fill();
+
+
+}
+
+
+
+
+
+// sherife
+
+ctx.fillStyle="blue";
+
+
+ctx.beginPath();
+
+ctx.arc(
+player.x,
+player.y,
+player.r,
+0,
+Math.PI*2
+);
+
+
+ctx.fill();
+
+
+
+
+
+
+// balas
+
+bullets.forEach(b=>{
+
+
+ctx.fillStyle="yellow";
+
+
+ctx.beginPath();
+
+ctx.arc(
+b.x,
+b.y,
+6,
+0,
+Math.PI*2
+);
+
+
+ctx.fill();
+
+
+});
+
+
+}
+
+
+
+requestAnimationFrame(draw);
+
+
+}
+
+
+
+draw();
+
+
+
+
+
+
+
+function love(){
+
+
+document.getElementById("win").innerHTML=
+
+`
+
+<h1>
+❤️ EU TE AMO YUYU ❤️
+</h1>
+
+<p>
+Você completou a missão 💖
+<br><br>
+Agora começa nossa aventura juntos.
+</p>
+
+`;
+
+}
+
+
+</script>
+
+</body>
+</html>
